@@ -1,8 +1,9 @@
 import fs from "fs/promises";
+import os from "os";
 import path from "path";
 import { asc, count, desc, eq, sql } from "drizzle-orm";
 import { neon } from "@neondatabase/serverless";
-import { getNeonDb } from "./index";
+import { getCleanDatabaseUrl, getNeonDb } from "./index";
 import {
   chatMessages,
   feedbackRequests,
@@ -38,7 +39,9 @@ interface LocalStore {
   };
 }
 
-const LOCAL_DB_PATH = path.join(process.cwd(), ".data", "local-db.json");
+const LOCAL_DB_PATH = process.env.VERCEL
+  ? path.join(os.tmpdir(), "dental-clinic-uz-data", "local-db.json")
+  : path.join(process.cwd(), ".data", "local-db.json");
 
 const STOP_WORDS = new Set([
   "и",
@@ -158,7 +161,7 @@ async function writeLocalStore(store: LocalStore): Promise<void> {
 let neonBootstrapped = false;
 
 async function ensureNeonTablesExist() {
-  const url = process.env.DATABASE_URL?.trim();
+  const url = getCleanDatabaseUrl();
   if (!url) return;
   const client = neon(url);
 
