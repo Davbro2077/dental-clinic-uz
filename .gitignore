@@ -1,0 +1,10 @@
+/node_modules
+/.next
+/out
+/.data
+/.vercel
+/test-results
+/playwright-report
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
